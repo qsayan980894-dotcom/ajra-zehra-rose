@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>For Ajra & Zehra — Sayan Qureshi</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #24092e 0%, #0b0314 55%, #020105 100%);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: #fff5fa;
+  }
+  #title {
+    position: absolute;
+    top: 7%;
+    width: 100%;
+    text-align: center;
+    padding: 0 22px;
+    text-shadow: 0 0 14px rgba(255, 105, 180, 0.9), 0 0 30px rgba(255, 20, 110, 0.55);
+    pointer-events: none;
+    z-index: 10;
+    line-height: 1.35;
+    transition: opacity 1.6s ease;
+  }
+  #title .pov {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 5px;
+    color: #ffd6e9;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  #title .main { font-size: 1.25rem; font-weight: 400; color: #ffeaf4; }
+  #title .quote { font-size: 1.65rem; font-style: italic; color: #ffffff; margin: 4px 0; }
+
+  #signature {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(255, 182, 215, 0.08);
+    border: 1px solid rgba(255, 190, 220, 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 0.85rem;
+    letter-spacing: 1.2px;
+    color: #ffd9ec;
+    text-shadow: 0 0 10px rgba(255, 110, 180, 0.7);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+  #signature span {
+    font-style: italic;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  #replay {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 180, 215, 0.3);
+    color: #ffe0f0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-family: sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  #replay:active { transform: scale(0.95); }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+
+<button id="replay">↻ Replay</button>
+
+<div id="title">
+  <div class="pov">✦ POV ✦</div>
+  <div class="main">I coded you a rose that says</div>
+  <div class="quote">“I love you Ajra aur Zehra”</div>
+  <div class="main">in 143 languages.</div>
+</div>
+
+<div id="signature">✦ Crafted with love by <span>Sayan Qureshi</span> ✦</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const phrases = [
+  "I love you Ajra aur Zehra",
+  "मैं तुमसे प्यार करता हूँ अजरा और ज़ेहरा",
+  "میں تم سے پیار کرتا ہوں اجرہ اور زہرا",
+  "Je t'aime Ajra aur Zehra",
+  "Te amo Ajra aur Zehra",
+  "Ich liebe dich Ajra aur Zehra",
+  "Ti amo Ajra aur Zehra",
+  "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਅਜਰਾ ਅਤੇ ਜ਼ੇਹਰਾ",
+  "আমি তোমাকে ভালোবাসি আজরা ও জেহরা",
+  "أحبك Ajra aur Zehra",
+  "愛してる Ajra aur Zehra",
+  "사랑해 Ajra aur Zehra",
+  "Я тебя люблю Ajra aur Zehra",
+  "Szeretlek Ajra aur Zehra",
+  "Nakupenda Ajra aur Zehra",
+  "Σε αγαπώ Ajra aur Zehra",
+  "دوستت دارم Ajra aur Zehra",
+  "Seni seviyorum Ajra aur Zehra",
+  "Eu te amo Ajra aur Zehra",
+  "Ik hou van jou Ajra aur Zehra"
+];
+
+function createTypoPetalTexture(seed) {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 1024, 0, 0);
+  grad.addColorStop(0, 'rgba(18, 2, 12, 0.94)');
+  grad.addColorStop(0.68, 'rgba(60, 6, 34, 0.86)');
+  grad.addColorStop(0.93, 'rgba(205, 35, 112, 0.90)');
+  grad.addColorStop(1, 'rgba(255, 185, 220, 0.99)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  const rows = 22;
+  const rowH = 1024 / rows;
+  ctx.textBaseline = 'middle';
+
+  for (let r = 0; r < rows; r++) {
+    const y = r * rowH + rowH / 2;
+    const isHighlight = (r + seed) % 4 === 0;
+    const fontSize = isHighlight ? 34 : 26;
+    ctx.font = `${isHighlight ? 'bold' : '600'} ${fontSize}px sans-serif`;
+    ctx.fillStyle = isHighlight ? '#ffffff' : (r % 2 === 0 ? '#ffa3d1' : '#ff4d9e');
+    ctx.shadowColor = isHighlight ? '#ff2a85' : '#cc0055';
+    ctx.shadowBlur = isHighlight ? 14 : 6;
+
+    let line = '';
+    let idx = (r * 3 + seed) % phrases.length;
+    while (ctx.measureText(line).width < 1250) {
+      line += phrases[idx % phrases.length] + '   •   ';
+      idx++;
+    }
+    const offset = ((r * 137 + seed * 53) % 300) - 150;
+    ctx.fillText(line, offset, y);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+const petalTextures = [0, 1, 2, 3].map(createTypoPetalTexture);
+
+function makeStarDot(c1, c2) {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+  g.addColorStop(0, c1);
+  g.addColorStop(0.35, c2);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+const starDot = makeStarDot('rgba(255,255,255,1)', 'rgba(255,175,215,0.65)');
+const greenDot = makeStarDot('rgba(220,255,235,1)', 'rgba(50,235,145,0.75)');
+
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(1400 * 3);
+for (let i = 0; i < 1400 * 3; i++) starPos[i] = (Math.random() - 0.5) * 110;
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
+  map: starDot, size: 0.36, transparent: true, opacity: 0.85,
+  blending: THREE.AdditiveBlending, depthWrite: false
+})));
+
+const roseGroup = new THREE.Group();
+roseGroup.position.y = -0.4;
+scene.add(roseGroup);
+
+function buildPetalGeo(width, height, cup, curl) {
+  const geo = new THREE.PlaneGeometry(width, height, 18, 18);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    const v = (y + height / 2) / height;
+    const u = x / (width / 2);
+    const shape = Math.sin(Math.pow(v, 0.72) * Math.PI * 0.94);
+    x *= shape;
+    const z = (1 - u * u) * Math.sin(v * Math.PI) * cup - Math.pow(v, 2.5) * curl * (1 - Math.abs(u) * 0.3);
+    pos.setXYZ(i, x, y + height / 2, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const petals = [];
+const goldenAngle = 2.3999632;
+const totalPetals = 30;
+
+for (let i = 0; i < totalPetals; i++) {
+  const t = i / (totalPetals - 1);
+  const angle = i * goldenAngle;
+  const radius = 0.12 + t * 1.18;
+  const width = 1.2 + t * 2.85;
+  const height = 1.6 + t * 2.25;
+  const yOff = 1.4 - t * 0.88;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: petalTextures[i % petalTextures.length],
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.96
+  });
+
+  const pivot = new THREE.Group();
+  pivot.rotation.y = angle;
+
+  const mesh = new THREE.Mesh(buildPetalGeo(width, height, 0.55 + t * 0.25, 0.2 + t * 1.12), mat);
+  mesh.position.set(0, yOff, radius);
+
+  const closedTilt = 0.08 + t * 0.24;
+  const openTilt = 0.22 + Math.pow(t, 0.88) * 1.2;
+  mesh.rotation.x = closedTilt;
+
+  pivot.add(mesh);
+  roseGroup.add(pivot);
+  petals.push({ mesh, closedTilt, openTilt });
+}
+
+const greenPos = [];
+for (let i = 0; i < 650; i++) {
+  const t = i / 650;
+  const y = 1.1 - t * 8.4;
+  const cx = Math.sin(t * 2.5) * 0.35;
+  const r = 0.08 + Math.random() * 0.09;
+  const a = Math.random() * Math.PI * 2;
+  greenPos.push(cx + Math.cos(a) * r, y, Math.sin(a) * r);
+}
+function addSparkleLeaf(yStart, side, len) {
+  for (let i = 0; i < 400; i++) {
+    const u = Math.random();
+    const v = (Math.random() - 0.5) * 2;
+    const w = Math.sin(u * Math.PI) * 0.85;
+    const x = side * (0.15 + u * len);
+    const y = yStart + v * w * 0.5 + Math.sin(u * Math.PI) * 0.5 - u * 0.35;
+    const z = Math.cos(u * Math.PI) * 0.4 + (Math.random() - 0.5) * 0.12;
+    greenPos.push(x, y, z);
+  }
+}
+addSparkleLeaf(-1.5, 1, 3.2);
+addSparkleLeaf(-3.2, -1, 3.0);
+addSparkleLeaf(-4.8, 1, 2.3);
+
+const greenGeo = new THREE.BufferGeometry();
+greenGeo.setAttribute('position', new THREE.Float32BufferAttribute(greenPos, 3));
+roseGroup.add(new THREE.Points(greenGeo, new THREE.PointsMaterial({
+  map: greenDot, size: 0.18, transparent: true, opacity: 0.92,
+  blending: THREE.AdditiveBlending, depthWrite: false
+})));
+
+const swirlPos = [];
+for (let i = 0; i < 700; i++) {
+  const t = i / 700;
+  const a = t * Math.PI * 4.0;
+  const r = 3.2 + Math.sin(t * Math.PI * 2) * 1.15 + (Math.random() - 0.5) * 0.3;
+  const y = 2.0 - t * 8.6 + (Math.random() - 0.5) * 0.25;
+  swirlPos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+}
+const swirlGeo = new THREE.BufferGeometry();
+swirlGeo.setAttribute('position', new THREE.Float32BufferAttribute(swirlPos, 3));
+const swirl = new THREE.Points(swirlGeo, new THREE.PointsMaterial({
+  map: starDot, size: 0.18, transparent: true, opacity: 0.78,
+  blending: THREE.AdditiveBlending, depthWrite: false
+}));
+roseGroup.add(swirl);
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+const titleEl = document.getElementById('title');
+const sigEl = document.getElementById('signature');
+let startTime = performance.now();
+
+document.getElementById('replay').addEventListener('click', () => {
+  startTime = performance.now();
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  const elapsed = (performance.now() - startTime) / 1000;
+  const loopT = elapsed % 28;
+
+  titleEl.style.opacity = loopT < 4.0 ? '1' : '0';
+  sigEl.style.opacity = loopT > 1.2 ? '1' : '0';
+
+  const bloom = smoothstep(1.0, 8.5, loopT);
+  for (let i = 0; i < petals.length; i++) {
+    const p = petals[i];
+    p.mesh.rotation.x = p.closedTilt + (p.openTilt - p.closedTilt) * bloom;
+  }
+
+  roseGroup.rotation.y = elapsed * 0.22;
+  swirl.rotation.y = -elapsed * 0.12;
+
+  let camY = 0.5, camZ = 18.5, lookY = -1.2;
+
+  if (loopT < 8.5) {
+    const k = smoothstep(2.0, 8.5, loopT);
+    camY = 0.5 + k * 9.5;
+    camZ = 18.5 - k * 4.5;
+    lookY = -1.2 + k * 2.2;
+  } else if (loopT < 16.0) {
+    const k = smoothstep(8.5, 16.0, loopT);
+    camY = 10.0 - k * 4.2;
+    camZ = 14.0 - k * 10.4;
+    lookY = 1.0 + k * 0.5;
+  } else if (loopT < 21.5) {
+    const k = (loopT - 16.0) / 5.5;
+    camY = 5.8 - Math.sin(k * Math.PI) * 0.8;
+    camZ = 3.6 + Math.sin(k * Math.PI) * 0.4;
+    lookY = 1.5;
+  } else {
+    const k = smoothstep(21.5, 27.5, loopT);
+    camY = 5.8 + k * 2.2;
+    camZ = 3.6 + k * 13.5;
+    lookY = 1.5 - k * 2.0;
+  }
+
+  camera.position.set(0, camY, camZ);
+  camera.lookAt(0, lookY, 0);
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
